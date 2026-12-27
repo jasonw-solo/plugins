@@ -1,6 +1,6 @@
 {
-  "name": "HGhub 插件集（preview）",
-  "description": "预览通道：允许放未验证稳定的改动，可能随时覆盖；稳定后再并入主力清单。",
+  "name": "HGhub 插件集",
+  "description": "黄果短剧、橙果短剧、香蕉短剧、绿果短剧、香蕉短剧2、KKAV、911爆料网、51吃瓜（单文件 HPP 插件）。",
   "plugins": [
     {
       "id": "huangguo.short",

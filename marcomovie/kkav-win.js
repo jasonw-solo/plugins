@@ -1,12 +1,15 @@
 /**
  * KKAV — MarcoMovie 桌面端（Windows / iOS / macOS）async 脚本源
  *
+ * 单请求超时 8s、单方法预算 11s；首页强制 gzip，按字节自愈解压，首页无卡片时
+ * 兜底抓分类页，仍无数据时插一条 [诊断] 条目便于截图定位。
+ *
  * 桌面端 req 是 async，返回 Promise<{code,url,headers,content}>（js_source_host.dart:1034），
  * 宿主会 await 脚本方法的返回值，因此这里全部 async/await。
  * 站点结构与选择器说明见 kkav-spider.js（Android 同步版）。
  */
 
-var KK_VERSION = '1.2.3';
+var KK_VERSION = '1.2.5';
 // 站点域名按天轮换：这里放当前有效域名，失效时再解析导航页的 url2.push 自愈。
 var KK_ORIGIN = 'https://www.25upny.com';
 // 导航页本身也会换域名，单个入口挂掉就没有候选了，因此列两个永久入口。
@@ -23,8 +26,9 @@ var KK_KNOWN = [
 var KK_TUPATH = 'https://ddd.aisheji8.com/data/';
 // 桌面端单次调用预算 12s；首页要 config.js + home.htm 两次串行，详情页还要 config.js。
 // 单请求 3s 对轮换域名太紧，放宽到 5s；KK_BUDGET 兜住整次调用。
-var KK_TIMEOUT = 5000;
-var KK_BUDGET = 10500;
+var KK_TIMEOUT = 8000;
+var KK_BUDGET = 11000;
+var KK_DIAG = '';
 var KK_DEAD = 0;
 var KK_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
   + ' (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -570,9 +574,15 @@ async function kkHomeVod() {
   var html = await kkPage('/home.htm');
   var list = kkCards(html, KK_MAX_PAGE);
   if (!list.length) {
-    // 首页 home.htm 常被强制 gzip；分类页 /htms/listN/1.htm 实测是明文，可作兜底。
     var alt = kkCards(await kkPage('/htms/list26/1.htm'), KK_MAX_PAGE);
     if (alt.length) list = alt;
+  }
+  if (!list.length) {
+    // preview 通道专用：完全没数据时留一条可见诊断，用户截图即可定位是
+    // 「域名取不到」还是「取到了但解析不到卡片」。
+    // 正式订阅仍用 kkav-win.js，不受影响。
+    KK_DIAG = 'origin=' + KK_ORIGIN + ' len=' + (html ? html.length : 0);
+    list.push({ vod_id: 'diag', vod_name: '[诊断] KKAV 无数据 ' + KK_DIAG });
   }
   return { list: list };
 }
