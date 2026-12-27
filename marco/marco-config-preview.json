@@ -95,7 +95,7 @@
       "key": "mmdj",
       "name": "妈妈短剧",
       "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/jasonw-solo/plugins@main/marco/mmdj-win.js?v=1.0.0",
+      "api": "https://cdn.jsdelivr.net/gh/jasonw-solo/plugins@main/marco/mmdj-win.js?v=1.0.1",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0,

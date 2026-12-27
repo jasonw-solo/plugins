@@ -18,7 +18,7 @@
  * 付费集：接口返回 status:'n' + payType/errorCode，脚本只报「该集未解锁」，不做绕过。
  */
 
-var MM_VERSION = '1.0.0';
+var MM_VERSION = '1.0.1';
 // 当前内容域（从 mama009.com 落地页跳转得到）。
 var MM_ORIGIN = 'https://kr7mxw2qa.com';
 // 品牌域与备用域：内容域换掉时按顺序探测。
@@ -382,9 +382,12 @@ function mmTotalPages(html, page) {
 }
 
 // 分集地址形如 /drama/{slug}/ep-{n}；详情页 payload 已给 idx，这里只作为兜底。
+// 分集名带付费标记：详情页不用点开播放就知道哪些集锁定。
 function mmEpLabel(ep, index) {
   var label = mmClip(ep && ep.name, 20) || ('第' + (index + 1) + '集');
-  return label.replace(/[#$]/g, ' ');
+  label = label.replace(/[#$]/g, ' ');
+  if (ep && ep.free === false) label += '·付费';
+  return label;
 }
 
 
@@ -408,12 +411,20 @@ async function mmDetailAsync(ids) {
     if (remarks) vod.vod_remarks = remarks;
     var eps = mmIsArray(drama.episodes) ? drama.episodes : [];
     var urls = [];
+    var freeCount = 0;
     for (var e = 0; e < eps.length && urls.length < MM_MAX_EPISODES; e++) {
       var ep = eps[e] || {};
       if (ep.hidden === true) continue;
       var idx = mmInt(ep.idx, 0);
       if (!idx) continue;
+      if (ep.free === true) freeCount++;
       urls.push(mmEpLabel(ep, e) + '$' + slug + '|' + drama.id + '|' + idx);
+    }
+    // 备注里补免费集数（只在部分锁定时提示，全免费不必提示）。
+    if (urls.length && freeCount > 0 && freeCount < urls.length) {
+      vod.vod_remarks = remarks
+        ? remarks + ' · 免费' + freeCount + '集'
+        : '免费' + freeCount + '集';
     }
     if (urls.length) {
       vod.vod_play_from = 'MaMa短剧';
