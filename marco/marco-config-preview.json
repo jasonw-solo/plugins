@@ -70,6 +70,36 @@
       "quickSearch": 1,
       "filterable": 0,
       "ext": ""
+    },
+    {
+      "key": "cg51",
+      "name": "51吃瓜",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/jasonw-solo/plugins@main/marco/cg51-win.js?v=1.0.0",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "ext": ""
+    },
+    {
+      "key": "ai2048",
+      "name": "2048ai",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/jasonw-solo/plugins@main/marco/ai2048-win.js?v=1.0.0",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "ext": ""
+    },
+    {
+      "key": "mmdj",
+      "name": "妈妈短剧",
+      "type": 3,
+      "api": "https://cdn.jsdelivr.net/gh/jasonw-solo/plugins@main/marco/mmdj-win.js?v=1.0.0",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 0,
+      "ext": ""
     }
   ],
   "lives": [],

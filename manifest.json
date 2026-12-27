@@ -1,6 +1,6 @@
 {
   "name": "HGhub 插件集",
-  "description": "黄果短剧、橙果短剧、香蕉短剧、绿果短剧、香蕉短剧2、KKAV、911爆料网（单文件 HPP 插件）。",
+  "description": "黄果短剧、橙果短剧、香蕉短剧、绿果短剧、香蕉短剧2、KKAV、911爆料网（单文件 HPP 插件）；preview 另有 51吃瓜、2048ai、妈妈短剧。",
   "plugins": [
     {
       "id": "huangguo.short",
