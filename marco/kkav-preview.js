@@ -8,18 +8,19 @@
  * 站点结构与选择器说明见 kkav-spider.js（Android 同步版）。
  */
 
-var KK_VERSION = '1.2.3';
+var KK_VERSION = '1.2.4';
 // 站点域名按天轮换：这里放当前有效域名，失效时再解析导航页的 url2.push 自愈。
-var KK_ORIGIN = 'https://www.75trfy.com';
+var KK_ORIGIN = 'https://www.25upny.com';
 // 导航页本身也会换域名，单个入口挂掉就没有候选了，因此列两个永久入口。
 var KK_NAVS = [
   'https://nnss88.com/',
   'https://www.28hcrb.com/index.htm'
 ];
 // 已确认可用的站点：导航页全不可达时逐个验证兜底。
+// 2026-12-27 实测 25upny 可用；75trfy 与 28hcrb 已退化为导航页。
 var KK_KNOWN = [
-  'https://www.75trfy.com',
-  'https://www.28hcrb.com'
+  'https://www.25upny.com',
+  'https://www.75trfy.com'
 ];
 var KK_TUPATH = 'https://ddd.aisheji8.com/data/';
 // 桌面端单次调用预算 12s；首页要 config.js + home.htm 两次串行，详情页还要 config.js。

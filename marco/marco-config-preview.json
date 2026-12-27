@@ -25,11 +25,11 @@
       "key": "kkav",
       "name": "KKAV",
       "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/jasonw-solo/plugins@main/marco/kkav-preview.js?v=1.2.3",
+      "api": "https://cdn.jsdelivr.net/gh/jasonw-solo/plugins@main/marco/kkav-preview.js?v=1.2.4",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0,
-      "ext": "{\"host\":\"https://www.75trfy.com\"}"
+      "ext": "{\"host\":\"https://www.25upny.com\"}"
     },
     {
       "key": "bl911",
@@ -76,26 +76,6 @@
       "name": "51吃瓜",
       "type": 3,
       "api": "https://cdn.jsdelivr.net/gh/jasonw-solo/plugins@main/marco/cg51-win.js?v=1.0.0",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0,
-      "ext": ""
-    },
-    {
-      "key": "ai2048",
-      "name": "2048ai",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/jasonw-solo/plugins@main/marco/ai2048-win.js?v=1.0.0",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 0,
-      "ext": ""
-    },
-    {
-      "key": "mmdj",
-      "name": "妈妈短剧",
-      "type": 3,
-      "api": "https://cdn.jsdelivr.net/gh/jasonw-solo/plugins@main/marco/mmdj-win.js?v=1.0.1",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 0,

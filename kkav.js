@@ -1,7 +1,7 @@
 export const meta = {
   id: 'kkav.source',
   name: 'KKAV',
-  version: '0.1.8',
+  version: '0.1.9',
   protocol: 1,
   kind: 'source',
   description: 'KKAV 短视频内容源（PC 模板站：首页分区、分类、搜索、详情与多线路播放）。',
@@ -10,6 +10,8 @@ export const meta = {
   linkDomains: [
     'nnss88.com',
     'www.nnss88.com',
+    '25upny.com',
+    'www.25upny.com',
     '75trfy.com',
     'www.75trfy.com',
     '28hcrb.com',
@@ -31,10 +33,9 @@ const NAV_URLS = [
 ];
 // 已确认可用的站点：导航页解析失败时逐个验证兜底。
 const KNOWN_ORIGINS = [
-  'https://www.75trfy.com',
-  'https://www.28hcrb.com',
+  'https://www.25upny.com',
 ];
-const DEFAULT_ORIGIN = 'https://www.75trfy.com';
+const DEFAULT_ORIGIN = 'https://www.25upny.com';
 const DEFAULT_TUPATH = 'https://ddd.aisheji8.com/data/';
 const TIMEOUT_MS = 20000;
 const MAX_TITLE = 200;

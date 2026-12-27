@@ -1,12 +1,18 @@
 export const meta = {
   id: 'cg51',
   name: '51吃瓜',
-  version: '1.0.0',
+  version: '1.0.1',
   protocol: 1,
   kind: 'source',
   description: '51吃瓜公开页面内容源（首页、栏目、搜索、正文与文内视频多线路播放）。站点常换内容域名，可在线路里切换。',
   author: 'local',
   mature: true,
+  // 图床与视频 CDN 同站群，带站点 Referer 与桌面 UA 最稳妥（MarcoMovie 侧同样这么做）。
+  defaultHeaders: {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+      + ' (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+    'Referer': 'https://baby.ydnhqwhl.cc/',
+  },
   linkDomains: [
     'aacg10.com',
     'www.rsphyhnmn.cc',
@@ -27,6 +33,28 @@ const MAX_VIDEOS = 48;
 const PAGE_SIZE = 25;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
   + ' (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
+
+// 图床 pic.ksfwni.cn 的封面是 AES-128-CBC/Pkcs7 密文（站点前端 CryptoJS 解密，
+// 密钥与黄果同站群一致），交给宿主原生 aes-cbc 变换，避免把密文当图片。
+const IMG_HOSTS = ['pic.ksfwni.cn'];
+const IMG_TRANSFORM = {
+  type: 'aes-cbc',
+  key: 'ZjVkOTY1ZGY3NTMzNjI3MA==',
+  iv: 'OTdiNjAzOTRhYmMyZmJlMQ==',
+};
+
+// 封面统一去掉会过期的 query，再交给宿主解密；非图床地址原样保留。
+// imageOnly=true 时只接受图床地址（详情页 og:image 恒定是站点默认社交图，不能当封面）。
+function imageRef(url, imageOnly) {
+  if (!url) return undefined;
+  const hostMatch = /^https?:\/\/([^/?#]+)/i.exec(url);
+  const host = hostMatch ? hostMatch[1].toLowerCase() : '';
+  if (IMG_HOSTS.indexOf(host) < 0) return imageOnly ? undefined : { url: url };
+  return {
+    url: url.split('?')[0].split('#')[0],
+    transform: { type: IMG_TRANSFORM.type, key: IMG_TRANSFORM.key, iv: IMG_TRANSFORM.iv },
+  };
+}
 
 // 2026-12-27 实测四条内容线路全部可用（25 张卡/页）；入口发布页只用于人肉找新域名。
 const ENDPOINTS = [
@@ -241,22 +269,36 @@ function firstHttp() {
   return undefined;
 }
 
-// 首页卡片封面是懒加载背景（div.blog-background[x-bg-loader-url]），详情页是 meta[property=image]。
-function coverOf(node) {
+// 列表卡片封面是懒加载背景（div.blog-background[x-bg-loader-url]）；卡片里唯一的 <img>
+// 是评论数图标，所以背景优先、img 只作兜底；详情页封面在 meta[property=image]。
+// imageOnly=true 用于详情页：只认图床地址，丢弃 og:image 里的站点默认社交图。
+function coverOf(node, imageOnly) {
   if (!node) return undefined;
-  const img = node.select('img')[0];
-  if (img) {
-    const src = firstHttp(img.attr('data-src'), img.attr('src'));
-    if (src) return src;
-  }
   const lazy = node.select('[x-bg-loader-url^="http"]')[0] || node.select('[data-bg^="http"]')[0];
   if (lazy) {
     const src = firstHttp(lazy.attr('x-bg-loader-url'), lazy.attr('data-bg'));
-    if (src) return src;
+    if (src) {
+      const ref = imageRef(src, imageOnly);
+      if (ref) return ref;
+    }
+  }
+  const img = node.select('img')[0];
+  if (img) {
+    const src = firstHttp(img.attr('data-src'), img.attr('src'));
+    if (src) {
+      const ref = imageRef(src, imageOnly);
+      if (ref) return ref;
+    }
   }
   const meta = node.select('meta[property="image"]')[0]
     || node.select('meta[property="og:image"]')[0];
-  if (meta) return firstHttp(meta.attr('content'));
+  if (meta) {
+    const src = firstHttp(meta.attr('content'));
+    if (src) {
+      const ref = imageRef(src, imageOnly);
+      if (ref) return ref;
+    }
+  }
   return undefined;
 }
 
@@ -267,7 +309,7 @@ function listItemFromCard(card) {
   if (!title) return null;
   const item = { id: idMatch[1], title: title, mediaId: idMatch[1] };
   const cover = coverOf(card);
-  if (cover) item.cover = { url: cover };
+  if (cover) item.cover = cover;
   const tags = cardTags(card);
   if (tags) item.tags = tags;
   const published = card.select('[itemprop="datePublished"]')[0];
@@ -314,14 +356,8 @@ function parseJsonAttr(raw) {
   }
 }
 
-// 媒体地址 auth_key 首段为秒级时间戳，按此后 5 分钟作为播放信息失效点。
-function expiresAtOf(streamUrl) {
-  const m = /[?&]auth_key=(\d{9,12})-/i.exec(streamUrl || '');
-  if (!m) return undefined;
-  const seconds = Number(m[1]);
-  if (!Number.isFinite(seconds) || seconds < 1000000000) return undefined;
-  return seconds * 1000 + 300 * 1000;
-}
+// auth_key 首段是签名签发时刻而不是过期时刻，不能据此推算有效期；不声明 expiresAt，
+// 交给宿主在 401/403 时按协议刷新（MarcoMovie 侧同样不声明）。
 
 function addLine(lines, video, codec, label, id) {
   if (!video || typeof video.url !== 'string') return;
@@ -394,8 +430,8 @@ async function fetchArticleDetail(hg, id, ctx) {
   const content = articleContent(root);
   if (!content) throw new hg.PluginError('UPSTREAM_CHANGED', '文章正文缺失');
   const detail = { id: id, title: title, mediaId: id };
-  const cover = coverOf(content.parent()) || coverOf(root);
-  if (cover) detail.cover = { url: cover };
+  const cover = coverOf(content.parent(), true) || coverOf(root, true);
+  if (cover) detail.cover = cover;
   const authorName = clipText(textOf(root.first('ul.post-meta a[href^="/author/"]')), MAX_TITLE);
   if (authorName) detail.author = { id: 'author', name: authorName };
   const tags = [];
@@ -409,8 +445,7 @@ async function fetchArticleDetail(hg, id, ctx) {
   if (videos.length) {
     detail.videos = videos;
     detail.streams = videos[0].lines.slice(0, 16).map(lineToStream);
-    const expiresAt = expiresAtOf(videos[0].lines[0].url);
-    if (expiresAt !== undefined) detail.expiresAt = expiresAt;
+
   }
   const contentHtml = cleanContent(content.outerHtml());
   if (!contentHtml) throw new hg.PluginError('UPSTREAM_CHANGED', '文章正文为空');
@@ -570,8 +605,7 @@ export default function (hg) {
         const servers = [];
         for (const row of lines) servers.push({ id: row.id, label: row.label });
         const result = { streams: [lineToStream(picked)], servers: servers };
-        const expiresAt = expiresAtOf(picked.url);
-        if (expiresAt !== undefined) result.expiresAt = expiresAt;
+
         return result;
       },
 

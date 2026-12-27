@@ -14,16 +14,17 @@
  * 因此列表/详情一律不填 vod_pic，避免把坏地址交给渲染层。
  */
 
-var KK_VERSION = '1.0.1';
-var KK_ORIGIN = 'https://www.75trfy.com';
+var KK_VERSION = '1.0.2';
+var KK_ORIGIN = 'https://www.25upny.com';
 // 导航页本身也会换域名，列两个永久入口；已确认站点作最后兜底。
 var KK_NAVS = [
   'https://nnss88.com/',
   'https://www.28hcrb.com/index.htm'
 ];
+// 2026-12-27 实测 25upny 可用；75trfy 与 28hcrb 已退化为导航页。
 var KK_KNOWN = [
-  'https://www.75trfy.com',
-  'https://www.28hcrb.com'
+  'https://www.25upny.com',
+  'https://www.75trfy.com'
 ];
 var KK_TUPATH = 'https://ddd.aisheji8.com/data/';
 // 页面体积较大，单请求 4s：首页需要 config.js + home.htm 两次串行请求。

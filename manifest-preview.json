@@ -40,7 +40,7 @@
     {
       "id": "kkav.source",
       "name": "KKAV",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "description": "KKAV 短视频内容源（PC 模板站：首页分区、分类、搜索、详情与多线路播放）",
       "url": "kkav.js"
     },
@@ -54,23 +54,9 @@
     {
       "id": "cg51",
       "name": "51吃瓜",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "51吃瓜公开页面内容源（首页、栏目、搜索、正文与文内视频多线路播放）。",
       "url": "cg51.js"
-    },
-    {
-      "id": "ai2048",
-      "name": "2048ai",
-      "version": "1.0.0",
-      "description": "2048ai 公开 JSON 接口内容源（最新、分类、搜索、详情与播放）。",
-      "url": "ai2048.js"
-    },
-    {
-      "id": "mmdj",
-      "name": "妈妈短剧",
-      "version": "1.0.0",
-      "description": "妈妈短剧站内容源（剧场、栏目、已完结、搜索、详情与分集播放）。",
-      "url": "mmdj.js"
     }
   ]
 }
